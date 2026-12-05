@@ -8,13 +8,13 @@ interface Props {
   icon: IconName
   color: string
   index: number
-  focus?: boolean
+  navy?: boolean
 }
 
-export function KpiCard({ kpi, icon, color, index, focus = false }: Props) {
+export function KpiCard({ kpi, icon, color, index, navy = false }: Props) {
   const tom = kpi.tom === 'bom' ? 'delta--good' : kpi.tom === 'ruim' ? 'delta--bad' : 'delta--neutral'
   return (
-    <article className={`kpi${focus ? ' kpi--focus' : ''}`} style={{ '--i': index } as CSSProperties}>
+    <article className={`kpi${navy ? ' kpi--navy' : ''}`} style={{ '--i': index, '--kc': color } as CSSProperties}>
       <div className="kpi-head">
         <span className="kpi-icon" style={{ color }}><Icon name={icon} size={14} /></span>
         <span className="kpi-label">{kpi.label}</span>

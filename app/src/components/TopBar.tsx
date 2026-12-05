@@ -25,13 +25,13 @@ export function TopBar({ modelo, filtros, onChange, onClear, onSobre }: Props) {
           <svg viewBox="0 0 32 32" width="34" height="34">
             <defs>
               <linearGradient id="brand-gradient" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#ffc06b" />
-                <stop offset="100%" stopColor="#ff4d2e" />
+                <stop offset="0%" stopColor="#118dff" />
+                <stop offset="100%" stopColor="#12239e" />
               </linearGradient>
             </defs>
             <rect width="32" height="32" rx="9" fill="url(#brand-gradient)" />
-            <path d="M6 25V15l5 3v-3l5 3v-3l5 3V8h4v17Z" fill="#1a0c06" />
-            <circle cx="23" cy="5.5" r="1.6" fill="#1a0c06" opacity=".7" />
+            <path d="M6 25V15l5 3v-3l5 3v-3l5 3V8h4v17Z" fill="#ffffff" />
+            <circle cx="23" cy="5.5" r="1.6" fill="#ffffff" opacity=".7" />
           </svg>
         </span>
         <span className="brand-copy">

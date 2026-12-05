@@ -52,7 +52,7 @@ const FRAGMENT = /* glsl */ `
   varying vec2 vUv;
   void main() {
     float h = clamp(vUv.y, 0.0, 1.0);
-    vec3 base = vec3(0.035, 0.028, 0.026);
+    vec3 base = vec3(0.05, 0.075, 0.14);
     vec3 col = mix(base, vColor, 0.1 + h * 0.5);
     float wx = fract(vUv.x * 6.0);
     float wy = fract(vWorld.y * 4.2);
@@ -65,7 +65,7 @@ const FRAGMENT = /* glsl */ `
     lit += vColor * windows * (0.25 + h * 0.4) * flicker;
     lit += vColor * smoothstep(0.955, 1.0, h) * 1.05;
     lit += vColor * roof * 0.32;
-    lit = mix(lit * 0.22 + vec3(0.03, 0.025, 0.024), lit, vDim);
+    lit = mix(lit * 0.25 + vec3(0.06, 0.09, 0.16), lit, vDim);
     float fog = smoothstep(uFogNear, uFogFar, distance(cameraPosition, vWorld));
     lit = mix(lit, uFogColor, fog * 0.8);
     gl_FragColor = vec4(lit, 1.0);
@@ -191,7 +191,7 @@ export class IndustryScene {
   }
 
   private chao() {
-    const m = new THREE.Mesh(new THREE.CircleGeometry(15, 96), new THREE.MeshBasicMaterial({ color: 0x0b0908, transparent: true, opacity: 0.96 }))
+    const m = new THREE.Mesh(new THREE.CircleGeometry(15, 96), new THREE.MeshBasicMaterial({ color: 0x16243f, transparent: true, opacity: 0.0 }))
     m.rotation.x = -Math.PI / 2; m.position.y = -0.01
     return m
   }
@@ -202,8 +202,8 @@ export class IndustryScene {
     for (let x = -14; x <= 14; x += 1.16) p.push(x, y, -14, x, y, 14)
     for (let z = -14; z <= 14; z += 1.16) p.push(-14, y, z, 14, y, z)
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3))
-    const l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x5a3420, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }))
-    const mascara = new THREE.Mesh(new THREE.RingGeometry(14.2, 30, 64), new THREE.MeshBasicMaterial({ color: 0x08070a }))
+    const l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x5f86c4, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false }))
+    const mascara = new THREE.Mesh(new THREE.RingGeometry(14.2, 30, 64), new THREE.MeshBasicMaterial({ color: 0x1b2a47, transparent: true, opacity: 0 }))
     mascara.rotation.x = -Math.PI / 2; mascara.position.y = 0.006
     const grupo = new THREE.Group(); grupo.add(l, mascara)
     return grupo
@@ -217,7 +217,7 @@ export class IndustryScene {
       vel[i] = 0.05 + r() * 0.12
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3))
-    return { pontos: new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffc89a, size: 0.03, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false })), vel }
+    return { pontos: new THREE.Points(g, new THREE.PointsMaterial({ color: 0x9fd0ff, size: 0.03, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false })), vel }
   }
 
   setData(mapa: Mapa3D, selecionado: string) {
@@ -241,7 +241,7 @@ export class IndustryScene {
       if (!lista.length) return
       const geo = GEOMETRIAS[forma]()
       const mat = new THREE.ShaderMaterial({
-        uniforms: { uTime: { value: 0 }, uFogColor: { value: new THREE.Color(0x0a0808) }, uFogNear: { value: 16 }, uFogFar: { value: 38 }, uWindows: { value: forma === 'torre' ? 1 : forma === 'chamine' ? 0.35 : 0 } },
+        uniforms: { uTime: { value: 0 }, uFogColor: { value: new THREE.Color(0x16243f) }, uFogNear: { value: 16 }, uFogFar: { value: 38 }, uWindows: { value: forma === 'torre' ? 1 : forma === 'chamine' ? 0.35 : 0 } },
         vertexShader: VERTEX, fragmentShader: FRAGMENT,
       })
       const mesh = new THREE.InstancedMesh(geo, mat, lista.length)
@@ -273,14 +273,14 @@ export class IndustryScene {
       this.faiscaVel[i] = 0.25 + r() * 0.5
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3))
-    this.faiscas = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xff9a4a, size: 0.05, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false }))
+    this.faiscas = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xf2c80f, size: 0.05, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false }))
     this.dinamico.add(this.faiscas)
   }
 
   private construirPolos(polos: Polo[]) {
     const hex = new THREE.CylinderGeometry(1, 1, 0.06, 6)
     polos.forEach((p) => {
-      const base = new THREE.Mesh(hex, new THREE.MeshBasicMaterial({ color: 0x1a1412, transparent: true, opacity: 0.92 }))
+      const base = new THREE.Mesh(hex, new THREE.MeshBasicMaterial({ color: 0x22375e, transparent: true, opacity: 0.95 }))
       base.position.set(p.x, 0.03, p.z); base.rotation.y = Math.PI / 6
       const anel = new THREE.Mesh(this.anelGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(p.cor), transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }))
       anel.rotation.x = -Math.PI / 2; anel.rotation.z = Math.PI / 6; anel.position.set(p.x, 0.065, p.z)
@@ -310,7 +310,7 @@ export class IndustryScene {
       viz.forEach(({ j }) => { if (j > i) p.push(a.x, 0.012, a.z, polos[j].x, 0.012, polos[j].z) })
     })
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3))
-    this.dinamico.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xc2602a, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false })))
+    this.dinamico.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x5f86c4, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false })))
   }
 
   private estadoRotulo(sigla: string) {

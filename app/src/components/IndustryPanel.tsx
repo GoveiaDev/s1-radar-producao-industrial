@@ -73,7 +73,7 @@ export function IndustryPanel({ mapa, local, localNome, atividade, janela, onSel
         <div className="city-tools">
           {local !== 'BR' && (
             <button type="button" className="city-filter-chip" onClick={() => onSelect(local)} title="Voltar ao Brasil">
-              <span className="city-filter-dot" style={{ background: '#ff8a3d' }} />{localNome}<span className="city-filter-x">×</span>
+              <span className="city-filter-dot" style={{ background: '#118dff' }} />{localNome}<span className="city-filter-x">×</span>
             </button>
           )}
           <button type="button" className="icon-btn" onClick={() => setGirando((v) => !v)} aria-pressed={girando} aria-label={girando ? 'Pausar rotação' : 'Girar o mapa'} title={girando ? 'Pausar rotação' : 'Girar'}>

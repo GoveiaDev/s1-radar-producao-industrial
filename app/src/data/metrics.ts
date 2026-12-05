@@ -6,10 +6,10 @@ export const MN = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set'
 const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
 
 export const STATUS_COLORS: Record<Status, string> = {
-  alta: '#3ddc84',
-  estavel: '#f5b955',
-  queda: '#ff4d5e',
-  nd: '#4b4440',
+  alta: '#118dff',
+  estavel: '#d9b300',
+  queda: '#e66c37',
+  nd: '#8a8886',
 }
 export const STATUS_LABEL: Record<Status, string> = { alta: 'em alta', estavel: 'estável', queda: 'em queda', nd: 'sem dado' }
 
@@ -131,8 +131,8 @@ export function criarModelo(D: Dados) {
       { id: 'v19', label: 'Contra 2019', valor: v19, texto: pc(v19), nota: v19 == null ? 'sem comparação para este período' : 'mesmos meses de 2019, antes da pandemia', tom: tomDe(v19), spark: porAno(J, (m0, m1) => media(s, m0, m1)) },
       { id: 'mes', label: `Último mês · ${rotMes(u)}`, valor: yoy, texto: pc(yoy), nota: `contra ${rotMes(u - 12)}`, tom: tomDe(yoy), spark: porAno(J, (_m0, m1) => (s && s[m1] != null && s[m1 - 12] ? (s[m1] as number) / (s[m1 - 12] as number) - 1 : null)) },
       { id: 'pico', label: 'Distância do pico', valor: dPico, texto: dPico == null ? '—' : dPico > -0.0005 ? 'no pico' : pc(dPico), nota: ip >= 0 ? `pico de 12 meses: ${rotMes(ip - 11)}–${rotMes(ip)}` : '—', tom: dPico != null && dPico > -0.02 ? 'bom' : 'ruim', spark: porAno(J, (_m0, m1) => media(s, m1 - 11, m1)) },
-      { id: 'alta', label: `Atividades em alta ${noLocal(L.sigla)}`, valor: divs.length ? altas / divs.length : null, texto: divs.length ? `${altas} de ${divs.length}` : '—', nota: `com produção maior que em ${J.contra}`, tom: divs.length && altas / divs.length >= 0.5 ? 'bom' : 'ruim', spark: porAno(J, (m0, m1) => { const vs = divisoes(L.sigla).map((d) => variacao(serie(d.cod, L.sigla), m0, m1)).filter((x): x is number => x != null); return vs.length ? vs.filter((x) => x > 0).length : null }) },
       { id: 'indice', label: 'Índice médio (2022 = 100)', valor: ind, texto: ind == null ? '—' : ind.toFixed(1).replace('.', ','), nota: `média de ${J.rot}`, tom: 'neutro', spark: porAno(J, (m0, m1) => media(s, m0, m1)) },
+      { id: 'alta', label: `Atividades em alta ${noLocal(L.sigla)}`, valor: divs.length ? altas / divs.length : null, texto: divs.length ? `${altas} de ${divs.length}` : '—', nota: `com produção maior que em ${J.contra}`, tom: divs.length && altas / divs.length >= 0.5 ? 'bom' : 'ruim', spark: porAno(J, (m0, m1) => { const vs = divisoes(L.sigla).map((d) => variacao(serie(d.cod, L.sigla), m0, m1)).filter((x): x is number => x != null); return vs.length ? vs.filter((x) => x > 0).length : null }) },
     ]
 
     // ---- leitura

@@ -14,12 +14,12 @@ const IndustryPanel = lazy(() => import('./components/IndustryPanel').then((m) =
 
 const PADRAO: Filtros = { atv: '3.24', loc: 'BR', per: 'corrente' }
 const ICONES: Record<string, { icon: IconName; cor: string }> = {
-  var: { icon: 'trend', cor: '#ff8a3d' },
-  v19: { icon: 'clock', cor: '#46c2ff' },
-  mes: { icon: 'target', cor: '#f5b955' },
-  pico: { icon: 'arrowUp', cor: '#a78bfa' },
-  alta: { icon: 'layers', cor: '#3ddc84' },
-  indice: { icon: 'box', cor: '#ffb36b' },
+  var: { icon: 'trend', cor: '#12239e' },
+  v19: { icon: 'clock', cor: '#118dff' },
+  mes: { icon: 'target', cor: '#e66c37' },
+  pico: { icon: 'arrowUp', cor: '#744ec2' },
+  indice: { icon: 'box', cor: '#197278' },
+  alta: { icon: 'layers', cor: '#f2c80f' },
 }
 
 function lerFiltros(m: Modelo): Filtros {
@@ -94,7 +94,7 @@ function Radar({ modelo }: { modelo: Modelo }) {
 
         <section className="kpi-grid" aria-label="Indicadores principais">
           {painel.kpis.map((k, i) => (
-            <KpiCard key={k.id} kpi={k} icon={ICONES[k.id].icon} color={ICONES[k.id].cor} index={i} focus={k.id === 'var'} />
+            <KpiCard key={k.id} kpi={k} icon={ICONES[k.id].icon} color={ICONES[k.id].cor} index={i} navy={k.id === 'alta'} />
           ))}
         </section>
 

@@ -74,40 +74,40 @@ export function ProductionChart({ serie, ref2019, janela, titulo, desde, onDesde
         <svg className="chart-svg" viewBox={`0 0 ${W} ${H}`} style={{ position: 'absolute', inset: 0 }} role="img" aria-label={`Índice mensal de ${titulo}`} onPointerLeave={() => setHover(null)}>
           <defs>
             <linearGradient id={`a${raw}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#ff8a3d" stopOpacity="0.32" />
-              <stop offset="100%" stopColor="#ff8a3d" stopOpacity="0" />
+              <stop offset="0%" stopColor="#118dff" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#118dff" stopOpacity="0" />
             </linearGradient>
             <filter id={`g${raw}`} x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="2.4" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
           </defs>
-          {i0 >= 0 && <rect x={x(i0)} y={M.top} width={Math.max(2, x(i1 >= 0 ? i1 : n - 1) - x(i0))} height={ph} fill="rgba(255,138,61,0.07)" stroke="rgba(255,138,61,0.25)" strokeDasharray="3 4" />}
+          {i0 >= 0 && <rect x={x(i0)} y={M.top} width={Math.max(2, x(i1 >= 0 ? i1 : n - 1) - x(i0))} height={ph} fill="rgba(17,141,255,0.06)" stroke="rgba(17,141,255,0.3)" strokeDasharray="3 4" />}
           {marcas.map((v) => {
             const yy = y(v)
             return (
               <g key={v}>
-                <line x1={M.left} x2={W - M.right} y1={yy} y2={yy} stroke="rgba(235,196,168,0.075)" />
+                <line x1={M.left} x2={W - M.right} y1={yy} y2={yy} stroke="#edebe9" />
                 <text x={M.left - 8} y={yy + 3} textAnchor="end" className="chart-axis-label">{Math.round(v)}</text>
               </g>
             )
           })}
           {ref2019 != null && (
             <g>
-              <line x1={M.left} x2={W - M.right} y1={y(ref2019)} y2={y(ref2019)} stroke="#46c2ff" strokeWidth="1.2" strokeDasharray="5 5" opacity="0.8" />
-              <text x={W - M.right + 6} y={y(ref2019) + 3} className="chart-axis-label" fill="#46c2ff">2019: {Math.round(ref2019)}</text>
+              <line x1={M.left} x2={W - M.right} y1={y(ref2019)} y2={y(ref2019)} stroke="#e66c37" strokeWidth="1.3" strokeDasharray="5 5" opacity="0.8" />
+              <text x={W - M.right + 6} y={y(ref2019) + 3} className="chart-axis-label" fill="#e66c37">2019: {Math.round(ref2019)}</text>
             </g>
           )}
-          <path d={caminho('indice')} fill="none" stroke="rgba(255,190,150,0.35)" strokeWidth="1.1" />
+          <path d={caminho('indice')} fill="none" stroke="rgba(17,141,255,0.3)" strokeWidth="1.1" />
           {area && <path d={area} fill={`url(#a${raw})`} />}
-          <path d={linha12} fill="none" stroke="#ff8a3d" strokeWidth="2.4" strokeLinejoin="round" filter={`url(#g${raw})`} className="chart-line" />
+          <path d={linha12} fill="none" stroke="#118dff" strokeWidth="2.4" strokeLinejoin="round" filter={`url(#g${raw})`} className="chart-line" />
           {ult && (
             <g>
-              <circle cx={x(n - 1)} cy={y(ult.media12 as number)} r="4" fill="#ff8a3d" stroke="#120c0a" strokeWidth="1.5" />
+              <circle cx={x(n - 1)} cy={y(ult.media12 as number)} r="4" fill="#118dff" stroke="#fff" strokeWidth="1.5" />
               <text x={x(n - 1) + 7} y={y(ult.media12 as number) + (ref2019 != null && Math.abs(y(ult.media12 as number) - y(ref2019)) < 12 ? -6 : 4)} className="chart-axis-label chart-end">{(ult.media12 as number).toFixed(1).replace('.', ',')}</text>
             </g>
           )}
           {hover != null && hp && (
             <g pointerEvents="none">
-              <line x1={x(hover)} x2={x(hover)} y1={M.top} y2={M.top + ph} stroke="rgba(255,220,200,0.3)" strokeDasharray="3 4" />
-              {hp.media12 != null && <circle cx={x(hover)} cy={y(hp.media12)} r="4.2" fill="#120c0a" stroke="#ff8a3d" strokeWidth="2" />}
+              <line x1={x(hover)} x2={x(hover)} y1={M.top} y2={M.top + ph} stroke="rgba(96,94,92,0.4)" strokeDasharray="3 4" />
+              {hp.media12 != null && <circle cx={x(hover)} cy={y(hp.media12)} r="4.2" fill="#fff" stroke="#118dff" strokeWidth="2" />}
             </g>
           )}
           {anosRot.map(({ p, i }) => <text key={p.mes} x={x(i)} y={H - 8} textAnchor="middle" className="chart-axis-label chart-axis-label--x">{p.rot.split('/')[1]}</text>)}
