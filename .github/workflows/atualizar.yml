@@ -1,0 +1,54 @@
+# Atualiza o painel com o último mês da PIM-PF (IBGE).
+# Roda toda segunda-feira (o IBGE publica a pesquisa nacional no início do mês e a regional cerca de uma semana depois)
+# e pode ser disparado à mão. Só publica se os dados mudaram e se a conta continuar igual à do IBGE.
+name: Atualizar dados da PIM-PF
+
+on:
+  schedule:
+    - cron: "0 12 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      - name: Baixar do SIDRA
+        run: |
+          mkdir -p dados
+          python baixar_dados.py dados
+
+      - name: Gerar painel/dados.json
+        run: python exportar.py
+
+      - name: Conferir contra o IBGE
+        run: python -m unittest discover -s tests -v
+
+      - name: Publicar se mudou
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- painel/dados.json app/public/dados.json; then
+            echo "Sem dado novo."
+            exit 0
+          fi
+          ATE=$(python -c "import json;d=json.load(open('painel/dados.json',encoding='utf-8'));u=d['ultimo'];print(f\"{u['brasil']['mes']:02d}/{u['brasil']['ano']} (Brasil) e {u['estados']['mes']:02d}/{u['estados']['ano']} (estados)\")")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add painel/dados.json app/public/dados.json
+          git commit -m "Dados da PIM-PF até $ATE"
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true

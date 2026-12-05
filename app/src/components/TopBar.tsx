@@ -1,0 +1,87 @@
+import type { Filtros, Periodo } from '../data/types'
+import { MN, type Modelo } from '../data/metrics'
+import { Icon } from './Icon'
+import { Seletor } from './Seletor'
+
+interface Props {
+  modelo: Modelo
+  filtros: Filtros
+  onChange: (p: Partial<Filtros>) => void
+  onClear: () => void
+  onSobre: () => void
+}
+
+export function TopBar({ modelo, filtros, onChange, onClear, onSobre }: Props) {
+  const { D, anos } = modelo
+  const ub = D.ultimo.brasil, ue = D.ultimo.estados
+  const gerado = D.gerado ? D.gerado.split('-').reverse().join('/') : null
+  const mudou = filtros.atv !== '3.24' || filtros.loc !== 'BR' || filtros.per !== 'corrente'
+  const perValor = String(filtros.per)
+
+  return (
+    <header className="topbar">
+      <a className="brand" href="./" aria-label="Radar da produção industrial">
+        <span className="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="34" height="34">
+            <defs>
+              <linearGradient id="brand-gradient" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#ffc06b" />
+                <stop offset="100%" stopColor="#ff4d2e" />
+              </linearGradient>
+            </defs>
+            <rect width="32" height="32" rx="9" fill="url(#brand-gradient)" />
+            <path d="M6 25V15l5 3v-3l5 3v-3l5 3V8h4v17Z" fill="#1a0c06" />
+            <circle cx="23" cy="5.5" r="1.6" fill="#1a0c06" opacity=".7" />
+          </svg>
+        </span>
+        <span className="brand-copy">
+          <span className="brand-name">radar<span className="brand-dot">.</span><span className="brand-badge">PIM-PF</span></span>
+          <span className="brand-sub">produção industrial · Brasil</span>
+        </span>
+      </a>
+
+      <div className="filters" aria-label="Filtros do painel">
+        <div className="filter">
+          <span className="filter-label">Atividade</span>
+          <Seletor rotulo="Atividade" valor={filtros.atv} onChange={(v) => onChange({ atv: v })} grupos={[
+            { titulo: 'Atividades · Brasil e estados', opcoes: D.atividades.map((a) => ({ valor: a.cod, rotulo: a.curto })) },
+            { titulo: 'Indústria pesada em detalhe · só Brasil', opcoes: D.classes.map((a) => ({ valor: a.cod, rotulo: a.curto })) },
+          ]} />
+        </div>
+
+        <div className="filter">
+          <span className="filter-label">Local</span>
+          <Seletor rotulo="Local" valor={filtros.loc} onChange={(v) => onChange({ loc: v })} grupos={[{ opcoes: D.locais.map((l) => ({ valor: l.sigla, rotulo: l.nome })) }]} />
+        </div>
+
+        <div className="filter">
+          <span className="filter-label">Período</span>
+          <div className="segmented" role="group" aria-label="Período de análise">
+            <button type="button" className={filtros.per === 'corrente' ? 'is-active' : ''} aria-pressed={filtros.per === 'corrente'} onClick={() => onChange({ per: 'corrente' })}>{ub.ano}</button>
+            <button type="button" className={filtros.per === 'u12' ? 'is-active' : ''} aria-pressed={filtros.per === 'u12'} onClick={() => onChange({ per: 'u12' })}>12 meses</button>
+            <Seletor rotulo="Ano fechado" compacto ativo={typeof filtros.per === 'number'} placeholder="anos" valor={typeof filtros.per === 'number' ? perValor : ''}
+              onChange={(v) => onChange({ per: Number(v) as Periodo })} grupos={[{ opcoes: anos.map((y) => ({ valor: String(y), rotulo: String(y) })) }]} />
+          </div>
+        </div>
+
+        {mudou && (
+          <button type="button" className="clear-btn" onClick={onClear}><Icon name="reset" size={13} /><span>Limpar</span></button>
+        )}
+      </div>
+
+      <div className="topbar-right">
+        <div className="live-pill" title="Atualizado automaticamente toda segunda-feira">
+          <span className="live-dot" aria-hidden="true" />
+          até {MN[ub.mes - 1]}/{ub.ano}
+        </div>
+        <div className="sync-copy">
+          <span>IBGE · estados até {MN[ue.mes - 1]}/{ue.ano}</span>
+          <span>{gerado ? `atualizado em ${gerado}` : 'atualização automática'}</span>
+        </div>
+        <button type="button" className="refresh-btn" onClick={onSobre} aria-label="Sobre os dados">
+          <Icon name="info" size={14} /><span>Sobre</span>
+        </button>
+      </div>
+    </header>
+  )
+}
