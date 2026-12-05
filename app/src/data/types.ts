@@ -63,6 +63,8 @@ export interface Torre {
   forma: 'torre' | 'chamine' | 'mina'
   x: number
   z: number
+  /** altura do topo da peça do estado, onde a torre se apoia */
+  base: number
   largura: number
   altura: number
   indice: number | null
@@ -77,6 +79,7 @@ export interface Polo {
   nome: string
   x: number
   z: number
+  base: number
   alturaRotulo: number
   variacao: number | null
   status: Status

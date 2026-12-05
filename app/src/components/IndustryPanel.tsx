@@ -68,7 +68,7 @@ export function IndustryPanel({ mapa, local, localNome, atividade, janela, onSel
       <header className="panel-head city-head">
         <div className="panel-heading">
           <h2 className="panel-title"><Icon name="map" size={15} />Mapa industrial do Brasil</h2>
-          <p className="panel-sub">cada polo é um estado · cada construção, uma atividade · altura = produção · cor = variação em {janela}</p>
+          <p className="panel-sub">estados em relevo pela variação · cada torre é uma atividade (altura = produção) · cor = variação em {janela}</p>
         </div>
         <div className="city-tools">
           {local !== 'BR' && (
@@ -109,7 +109,7 @@ export function IndustryPanel({ mapa, local, localNome, atividade, janela, onSel
           <span><i style={{ background: STATUS_COLORS.estavel }} /> Estável ±1%</span>
           <span><i style={{ background: STATUS_COLORS.queda }} /> Queda</span>
           <span className="city-legend-sep" />
-          <span className="city-legend-note">▮ torre · ● chaminé · ▲ mineração · em destaque: {atividade}</span>
+          <span className="city-legend-note">relevo e rótulo: {atividade} · cinza: estado fora da pesquisa regional</span>
         </div>
         <div className="city-hint" aria-hidden="true">arraste para orbitar · scroll para zoom · clique num estado</div>
       </div>

@@ -6,9 +6,9 @@ a transformação caiu 0,9%. Das 25 atividades da indústria, 17 produziram meno
 anterior.**
 
 **[→ Abrir o Radar da Produção Industrial](https://goveiadev.github.io/s1-radar-producao-industrial/painel/)**.
-Um mapa 3D do Brasil em que cada estado é um polo industrial e cada atividade é uma
-construção (torre, chaminé ou mina): a altura mostra o nível de produção, a cor mostra se
-cresceu ou caiu. Abre no período corrente; escolha atividade, estado e período (inclusive os
+Um mapa 3D do Brasil com o contorno real dos estados (malha do IBGE): cada estado sobe ou
+afunda e muda de cor conforme a variação da atividade escolhida, e em cima dele fica uma
+torre por atividade, com a altura pelo nível de produção. Abre no período corrente; escolha atividade, estado e período (inclusive os
 últimos 12 meses) e clique no mapa, na lista de estados ou na tabela para mudar a visão.
 
 ![Capa do projeto](capa.png)
@@ -47,8 +47,8 @@ Este painel transforma essa pesquisa num radar.
 4. **Distância do pico:** a média de 12 meses atual contra a maior média de 12 meses da série.
 5. O painel refaz todas as contas no navegador, a partir dos índices exportados pelo notebook.
 6. **O painel:** React 19, TypeScript e Three.js (pasta `app/`), compilado com Vite para
-   `painel/`. Cena 3D com instâncias (torres, chaminés com faíscas e pirâmides de mineração),
-   rótulos que se afastam para não se sobrepor e câmera que enquadra o Brasil inteiro conforme
+   `painel/`. Cena 3D com os estados em relevo (contorno oficial do IBGE, convertido por
+   `mapa_ufs.py`), torres por atividade, rótulos que se afastam para não se sobrepor e câmera que enquadra o Brasil inteiro conforme
    o tamanho da tela. Tela única no computador, sem rolagem.
 
 **Brasil, janeiro a outubro de 2026, contra o mesmo período de 2025:**

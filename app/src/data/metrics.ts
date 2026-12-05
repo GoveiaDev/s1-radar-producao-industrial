@@ -1,3 +1,4 @@
+import geo from './brasil-ufs.json'
 import type {
   Dados, Filtros, Janela, Kpi, LinhaAtividade, LinhaEstado, Mapa3D, Painel, Periodo, PontoSerie, Polo, Status, Torre,
 } from './types'
@@ -20,20 +21,16 @@ export function statusDe(v: number | null): Status {
 }
 
 const AGREGADOS = ['1', '3']
-const CHAMINES = ['3.24', '3.23', '3.17', '3.19', '3.20', 'c24.1', 'c24.2', 'c24.4', 'c23.2', 'c17.1']
 const PREP: Record<string, string> = { BR: 'no', AM: 'no', PA: 'no', MA: 'no', CE: 'no', RN: 'no', ES: 'no', RJ: 'no', PR: 'no', RS: 'no', MT: 'no', MS: 'no', BA: 'na' }
 
-// Centro aproximado de cada estado (longitude, latitude), para posicionar os polos no mapa 3D.
-const CENTRO: Record<string, [number, number]> = {
-  AM: [-64.6, -4.2], PA: [-52.3, -4.4], MA: [-45.3, -5.2], CE: [-39.6, -4.6], RN: [-36.0, -5.4], PE: [-37.6, -8.6],
-  BA: [-41.7, -12.6], MG: [-44.8, -18.4], ES: [-40.3, -19.8], RJ: [-42.8, -22.6], SP: [-48.8, -22.3], PR: [-51.8, -24.8],
-  SC: [-50.2, -27.4], RS: [-53.4, -30.0], MS: [-54.8, -20.6], MT: [-55.9, -12.9], GO: [-49.6, -15.9],
-}
-const ESCALA = 0.58
+// Malha oficial dos estados (IBGE), já projetada em x/z por mapa_ufs.py: x = (lon + 52) * 0,45; z = −(lat + 14) * 0,45.
+export const UFS_GEO = geo as Array<{ sigla: string; centro: [number, number]; aneis: Array<Array<[number, number]>> }>
 export const posicao = (sigla: string) => {
-  const [lon, lat] = CENTRO[sigla] ?? [-48, -15]
-  return { x: (lon + 49.8) * ESCALA, z: (-lat - 16.2) * ESCALA }
+  const g = UFS_GEO.find((e) => e.sigla === sigla)
+  return g ? { x: g.centro[0], z: g.centro[1] } : { x: 0, z: 0 }
 }
+/** Altura da peça do estado no mapa: o relevo acompanha a variação (sobe com alta, afunda com queda). */
+export const alturaEstado = (v: number | null) => (v == null ? 0.05 : 0.16 + Math.max(-0.12, Math.min(0.12, v)) * 1.0)
 
 export function criarModelo(D: Dados) {
   const A0 = D.ano0
@@ -181,33 +178,33 @@ export function criarModelo(D: Dados) {
       })
       .filter((x): x is LinhaAtividade => x != null)
 
-    // ---- mapa 3D: polos = estados, construções = atividades
+    // ---- mapa 3D: cada estado é uma peça do mapa real; cada atividade, uma torre em cima dele
     const torres: Torre[] = []
     const polos: Polo[] = []
     const codPolo = !a.classe && serie(a.cod, 'BR') ? a.cod : '1'
     D.locais.filter((l) => l.sigla !== 'BR').forEach((l) => {
       const { x: cx, z: cz } = posicao(l.sigla)
+      const vp = variacao(serie(codPolo, l.sigla), JE.m0, JE.m1)
+      const base = alturaEstado(vp)
       const lista = divisoes(l.sigla)
       const cols = Math.ceil(Math.sqrt(lista.length))
-      const passo = 0.3
+      const passo = 0.19
       let maxH = 0
       lista.forEach((d, k) => {
         const sx = serie(d.cod, l.sigla)
         const vx = variacao(sx, JE.m0, JE.m1)
         const ix = media(sx, JE.m0, JE.m1)
-        const forma: Torre['forma'] = d.cod === '2' ? 'mina' : CHAMINES.includes(d.cod) ? 'chamine' : 'torre'
-        const altura = Math.min(2.6, 0.22 + ((ix ?? 60) / 100) * (forma === 'mina' ? 0.55 : 0.95))
+        const altura = Math.min(2.2, 0.18 + ((ix ?? 60) / 100) * 0.85)
         maxH = Math.max(maxH, altura)
         const col = k % cols, lin = Math.floor(k / cols)
         torres.push({
-          id: `${d.cod}|${l.sigla}`, cod: d.cod, nome: d.curto, sigla: l.sigla, estado: l.nome, forma,
-          x: cx + (col - (cols - 1) / 2) * passo, z: cz + (lin - (Math.ceil(lista.length / cols) - 1) / 2) * passo,
-          largura: forma === 'mina' ? 0.3 : forma === 'chamine' ? 0.13 : 0.19, altura, indice: ix, variacao: vx,
+          id: `${d.cod}|${l.sigla}`, cod: d.cod, nome: d.curto, sigla: l.sigla, estado: l.nome, forma: 'torre',
+          x: cx + (col - (cols - 1) / 2) * passo, z: cz + (lin - (Math.ceil(lista.length / cols) - 1) / 2) * passo, base,
+          largura: 0.12, altura, indice: ix, variacao: vx,
           status: statusDe(vx), cor: STATUS_COLORS[statusDe(vx)], destaque: d.cod === F.atv,
         })
       })
-      const vp = variacao(serie(codPolo, l.sigla), JE.m0, JE.m1)
-      polos.push({ sigla: l.sigla, nome: l.nome, x: cx, z: cz, alturaRotulo: maxH + 0.5, variacao: vp, status: statusDe(vp), cor: STATUS_COLORS[statusDe(vp)] })
+      polos.push({ sigla: l.sigla, nome: l.nome, x: cx, z: cz, base, alturaRotulo: base + maxH + 0.35, variacao: vp, status: statusDe(vp), cor: STATUS_COLORS[statusDe(vp)] })
     })
     const mapa: Mapa3D = { polos, torres }
 

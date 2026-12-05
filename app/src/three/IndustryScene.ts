@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { Mapa3D, Polo, Torre } from '../data/types'
-import { fmtPct } from '../data/metrics'
+import { UFS_GEO, alturaEstado, fmtPct } from '../data/metrics'
 
 // Cena do Radar: o Brasil visto de cima, cada estado é um polo industrial numa plataforma
 // hexagonal, cada atividade é uma construção (torre, chaminé ou mina). Adaptada da
@@ -16,9 +16,9 @@ interface Opcoes {
 }
 
 // Enquadramento: o Brasil cabe num raio de ~9,5 unidades em volta do alvo; a câmera olha de cima, a ~52°.
-const ALVO_PADRAO = new THREE.Vector3(-0.3, 0, 0.7)
-const DIRECAO = new THREE.Vector3(0, 0.56, 1).normalize() // ~29° acima do horizonte, como uma maquete
-const RAIO_MAPA = 9.2
+const ALVO_PADRAO = new THREE.Vector3(-1.0, 0, 0.2)
+const DIRECAO = new THREE.Vector3(0, 0.62, 1).normalize() // ~29° acima do horizonte, como uma maquete
+const RAIO_MAPA = 10.2
 
 const VERTEX = /* glsl */ `
   attribute vec3 aColor;
@@ -127,7 +127,7 @@ export class IndustryScene {
   private dinamico = new THREE.Group()
   private malhas: Array<{ forma: Forma; mesh: THREE.InstancedMesh; torres: Torre[] }> = []
   private materiais: THREE.ShaderMaterial[] = []
-  private plataformas: Array<{ polo: Polo; anel: THREE.Mesh; base: THREE.Mesh }> = []
+  private pecas: Array<{ sigla: string; mesh: THREE.Mesh; borda: THREE.LineLoop[]; pesquisado: boolean }> = []
   private brilhos: Array<{ polo: Polo; sprite: THREE.Sprite }> = []
   private rotulos = new Map<string, HTMLButtonElement>()
   private ancoras = new Map<string, THREE.Vector3>()
@@ -137,7 +137,6 @@ export class IndustryScene {
   private faiscaOrigem: number[] = []
 
   private destaque: THREE.Mesh
-  private anelGeo = new THREE.RingGeometry(0.98, 1.02, 6)
   private brilhoTex = texturaBrilho()
   private poeira: THREE.Points
   private poeiraVel: Float32Array
@@ -175,6 +174,8 @@ export class IndustryScene {
     this.controls.update()
 
     this.scene.add(this.chao(), this.grade())
+    this.scene.add(new THREE.HemisphereLight(0xdfe9ff, 0x1b2a47, 1.6))
+    const sol = new THREE.DirectionalLight(0xffffff, 1.6); sol.position.set(-6, 12, 8); this.scene.add(sol)
     this.destaque = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.22, 40), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }))
     this.destaque.rotation.x = -Math.PI / 2; this.destaque.position.y = 0.08; this.destaque.visible = false
     this.scene.add(this.destaque)
@@ -223,11 +224,10 @@ export class IndustryScene {
   setData(mapa: Mapa3D, selecionado: string) {
     this.selecionado = selecionado; this.hoverId = null; this.destaque.visible = false; this.torres = mapa.torres
     descartar(this.dinamico); this.dinamico.clear(); this.labelHost.replaceChildren()
-    this.rotulos.clear(); this.ancoras.clear(); this.malhas = []; this.materiais = []; this.plataformas = []; this.brilhos = []
-    this.construirPolos(mapa.polos)
+    this.rotulos.clear(); this.ancoras.clear(); this.malhas = []; this.materiais = []; this.pecas = []; this.brilhos = []; this.faiscas = null
+    this.construirEstados(mapa.polos)
+    this.construirRotulos(mapa.polos)
     this.construirTorres(mapa.torres)
-    this.construirFaiscas(mapa.torres)
-    this.construirRede(mapa.polos)
   }
 
   private dimDe(t: Torre) {
@@ -248,7 +248,7 @@ export class IndustryScene {
       const cores = new Float32Array(lista.length * 3), dims = new Float32Array(lista.length)
       const m4 = new THREE.Matrix4(), pos = new THREE.Vector3(), esc = new THREE.Vector3(), q = new THREE.Quaternion(), c = new THREE.Color()
       lista.forEach((t, i) => {
-        pos.set(t.x, 0.06 + t.altura / 2, t.z)
+        pos.set(t.x, t.base + t.altura / 2, t.z)
         esc.set(t.largura, t.altura, forma === 'torre' ? t.largura : t.largura)
         m4.compose(pos, q, esc); mesh.setMatrixAt(i, m4)
         c.set(t.cor); c.toArray(cores, i * 3); dims[i] = this.dimDe(t)
@@ -260,34 +260,49 @@ export class IndustryScene {
     })
   }
 
-  private construirFaiscas(torres: Torre[]) {
-    // Faíscas de metal quente saindo das chaminés das atividades em destaque (ou de todas, se poucas).
-    const fontes = torres.filter((t) => t.forma === 'chamine')
-    const r = aleatorio(7), n = Math.min(420, fontes.length * 10)
-    if (!n) { this.faiscas = null; return }
-    const pos = new Float32Array(n * 3); this.faiscaVel = new Float32Array(n); this.faiscaOrigem = []
-    for (let i = 0; i < n; i += 1) {
-      const t = fontes[i % fontes.length]
-      this.faiscaOrigem.push(t.x, 0.06 + t.altura, t.z)
-      pos[i * 3] = t.x + (r() - 0.5) * 0.08; pos[i * 3 + 1] = 0.06 + t.altura + r() * 1.2; pos[i * 3 + 2] = t.z + (r() - 0.5) * 0.08
-      this.faiscaVel[i] = 0.25 + r() * 0.5
-    }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3))
-    this.faiscas = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xf2c80f, size: 0.05, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false }))
-    this.dinamico.add(this.faiscas)
+  /** Cada estado é uma peça do mapa real, em relevo: altura e cor pela variação da atividade escolhida. */
+  private construirEstados(polos: Polo[]) {
+    const porSigla = new Map(polos.map((p) => [p.sigla, p]))
+    UFS_GEO.forEach((uf) => {
+      const p = porSigla.get(uf.sigla)
+      const altura = p ? p.base : alturaEstado(null)
+      const cor = new THREE.Color(p ? p.cor : '#5d6f8f')
+      const tampa = p ? cor.clone().lerp(new THREE.Color(0x1b2a47), 0.35) : new THREE.Color(0x2a3b5e)
+      const lado = tampa.clone().multiplyScalar(0.55)
+      const formas = uf.aneis.map((anel) => new THREE.Shape(anel.map(([x, z]) => new THREE.Vector2(x, -z))))
+      const geo = new THREE.ExtrudeGeometry(formas, { depth: altura, bevelEnabled: false, curveSegments: 1 })
+      geo.rotateX(-Math.PI / 2)
+      const mats = [new THREE.MeshLambertMaterial({ color: tampa, transparent: true, opacity: 0.97 }), new THREE.MeshLambertMaterial({ color: lado, transparent: true, opacity: 0.97 })]
+      const mesh = new THREE.Mesh(geo, mats)
+      mesh.userData.sigla = p ? uf.sigla : null
+      this.dinamico.add(mesh)
+      const borda = uf.aneis.map((anel) => {
+        const g = new THREE.BufferGeometry().setFromPoints(anel.map(([x, z]) => new THREE.Vector3(x, altura + 0.004, z)))
+        const l = new THREE.LineLoop(g, new THREE.LineBasicMaterial({ color: p ? 0xdfe9ff : 0x8fa3c4, transparent: true, opacity: p ? 0.55 : 0.25 }))
+        this.dinamico.add(l)
+        return l
+      })
+      this.pecas.push({ sigla: uf.sigla, mesh, borda, pesquisado: !!p })
+      if (p) {
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.brilhoTex, color: new THREE.Color(p.cor), transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false }))
+        sp.position.set(p.x, altura + 0.6, p.z); sp.scale.set(2.2, 1.6, 1); this.dinamico.add(sp); this.brilhos.push({ polo: p, sprite: sp })
+      }
+    })
+    this.aplicarSelecaoMapa()
   }
 
-  private construirPolos(polos: Polo[]) {
-    const hex = new THREE.CylinderGeometry(1, 1, 0.06, 6)
-    polos.forEach((p) => {
-      const base = new THREE.Mesh(hex, new THREE.MeshBasicMaterial({ color: 0x22375e, transparent: true, opacity: 0.95 }))
-      base.position.set(p.x, 0.03, p.z); base.rotation.y = Math.PI / 6
-      const anel = new THREE.Mesh(this.anelGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(p.cor), transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }))
-      anel.rotation.x = -Math.PI / 2; anel.rotation.z = Math.PI / 6; anel.position.set(p.x, 0.065, p.z)
-      this.dinamico.add(base, anel); this.plataformas.push({ polo: p, anel, base })
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.brilhoTex, color: new THREE.Color(p.cor), transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false }))
-      sp.position.set(p.x, 0.8, p.z); sp.scale.set(2.8, 2, 1); this.dinamico.add(sp); this.brilhos.push({ polo: p, sprite: sp })
+  /** Clareia o estado escolhido e apaga os demais. */
+  private aplicarSelecaoMapa() {
+    this.pecas.forEach(({ sigla, mesh, borda, pesquisado }) => {
+      const ativo = this.selecionado === 'BR' || this.selecionado === sigla
+      ;(mesh.material as THREE.MeshLambertMaterial[]).forEach((m) => { m.opacity = ativo ? 0.97 : 0.35; m.emissive.setHex(this.selecionado === sigla ? 0x0d3d7a : 0x000000) })
+      borda.forEach((l) => { (l.material as THREE.LineBasicMaterial).opacity = this.selecionado === sigla ? 1 : ativo ? (pesquisado ? 0.55 : 0.25) : 0.12 })
+    })
+  }
 
+  private construirRotulos(polos: Polo[]) {
+    // Só os estados com a atividade escolhida ganham rótulo; os outros continuam clicáveis no próprio mapa.
+    polos.filter((p) => p.variacao != null).forEach((p) => {
       const b = document.createElement('button')
       b.type = 'button'; b.className = 'city-label'; b.style.setProperty('--label-color', p.cor)
       const dot = document.createElement('span'); dot.className = 'city-label-dot'; dot.style.background = p.cor
@@ -300,17 +315,6 @@ export class IndustryScene {
       this.rotulos.set(p.sigla, b); this.ancoras.set(p.sigla, new THREE.Vector3(p.x, p.alturaRotulo, p.z))
       this.estadoRotulo(p.sigla)
     })
-  }
-
-  private construirRede(polos: Polo[]) {
-    // Ligações entre polos vizinhos: a malha logística da indústria.
-    const p: number[] = []
-    polos.forEach((a, i) => {
-      const viz = polos.map((b, j) => ({ j, d: Math.hypot(a.x - b.x, a.z - b.z) })).filter((x) => x.j !== i).sort((x, y) => x.d - y.d).slice(0, 2)
-      viz.forEach(({ j }) => { if (j > i) p.push(a.x, 0.012, a.z, polos[j].x, 0.012, polos[j].z) })
-    })
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3))
-    this.dinamico.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x5f86c4, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false })))
   }
 
   private estadoRotulo(sigla: string) {
@@ -328,6 +332,7 @@ export class IndustryScene {
       torres.forEach((t, i) => at.setX(i, this.dimDe(t))); at.needsUpdate = true
     })
     this.rotulos.forEach((_, s) => this.estadoRotulo(s))
+    this.aplicarSelecaoMapa()
   }
 
   setPlaying(v: boolean) { this.girando = v }
@@ -338,7 +343,7 @@ export class IndustryScene {
     const h = 2 * Math.atan(Math.tan(v / 2) * this.camera.aspect)
     const elev = Math.asin(DIRECAO.y)
     const porLargura = (RAIO_MAPA * 0.92) / Math.tan(h / 2)
-    const porAltura = (RAIO_MAPA * Math.sin(elev) + 2.6) / Math.tan(v / 2) // profundidade encurtada + altura das torres
+    const porAltura = (RAIO_MAPA * Math.sin(elev) + 1.9) / Math.tan(v / 2) // profundidade encurtada + altura das torres
     return Math.max(porLargura, porAltura)
   }
   setZoom(p: number) {
@@ -367,6 +372,12 @@ export class IndustryScene {
     if (this.apertado && !this.arrastando && this.hoverId) {
       const t = this.torres.find((x) => x.id === this.hoverId)
       if (t) this.onSelect(t.sigla)
+    } else if (this.apertado && !this.arrastando) {
+      // clique na peça do estado (fora das torres)
+      this.ray.setFromCamera(this.ponteiro, this.camera)
+      const h = this.ray.intersectObjects(this.pecas.filter((x) => x.pesquisado).map((x) => x.mesh), false)[0]
+      const sigla = h?.object.userData.sigla as string | undefined
+      if (sigla) this.onSelect(sigla)
     }
     this.apertado = false; this.arrastando = false
   }
@@ -412,7 +423,7 @@ export class IndustryScene {
       const r = this.rotulos.get(it.s); if (!r) return
       const lw = r.offsetWidth || 70, lh = r.offsetHeight || 22
       const x = Math.min(w - lw / 2 - 6, Math.max(lw / 2 + 6, it.x)), passo = lh + 4
-      const offs = [0]; for (let k = 1; k <= 6; k += 1) offs.push(-k * passo, k * passo)
+      const offs = [0]; for (let k = 1; k <= 3; k += 1) offs.push(-k * passo, k * passo)
       let y = it.y
       for (const o of offs) {
         const c = Math.min(h - 6, Math.max(lh + 8, it.y + o))
@@ -453,12 +464,6 @@ export class IndustryScene {
     this.controls.autoRotate = this.girando && !this.hoverId
     this.controls.update()
     const pulso = this.reduced ? 0 : Math.sin(this.tempo * 1.2)
-    this.plataformas.forEach(({ polo, anel }) => {
-      const ativo = this.selecionado === 'BR' || this.selecionado === polo.sigla
-      const m = anel.material as THREE.MeshBasicMaterial
-      m.opacity = (ativo ? 0.45 : 0.08) + pulso * 0.06 + (this.selecionado === polo.sigla ? 0.3 : 0)
-      anel.scale.setScalar((this.selecionado === polo.sigla ? 1.12 : 1) + pulso * 0.015)
-    })
     this.brilhos.forEach(({ polo, sprite }) => {
       const ativo = this.selecionado === 'BR' || this.selecionado === polo.sigla
       ;(sprite.material as THREE.SpriteMaterial).opacity = (ativo ? 0.16 : 0.03) + pulso * 0.02

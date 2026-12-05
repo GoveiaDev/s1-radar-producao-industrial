@@ -2176,7 +2176,7 @@ dialog.sobre button { background: var(--accent); color: #1a0c06; border: 0; bord
   .leitura { flex: none; margin: 0; padding: 6px 12px; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .kpi-grid { flex: none; gap: 8px; }
   .kpi { min-height: 0; padding: 8px 12px 7px; }
-  .main-grid { flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(330px, 0.36fr); grid-template-rows: minmax(0, 1.9fr) minmax(0, 1fr); gap: 8px; }
+  .main-grid { flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(330px, 0.36fr); grid-template-rows: minmax(0, 2.35fr) minmax(0, 1fr); gap: 8px; }
   .city-panel, .side-stack, .bottom-grid, .chart-panel, .table-panel, .comp-panel, .late-panel { min-height: 0; }
   .city-canvas { min-height: 0; }
   .side-stack { grid-template-rows: minmax(0, 0.82fr) minmax(0, 1.18fr); gap: 8px; }
@@ -2337,3 +2337,6 @@ kbd { background: #fff; color: var(--muted); border-color: var(--line-strong); }
   .comp-panel .comp-row { padding-top: 3px; padding-bottom: 3px; }
   .comp-panel .comp-foot { display: none; }
 }
+
+.city-label { padding: 2px 7px 2px 6px; font-size: 11px; gap: 4px; }
+.city-label-sla { font-size: 10.5px; }
