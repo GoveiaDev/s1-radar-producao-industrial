@@ -9,9 +9,11 @@ interface Props {
   onChange: (p: Partial<Filtros>) => void
   onClear: () => void
   onSobre: () => void
+  escuro: boolean
+  onTema: () => void
 }
 
-export function TopBar({ modelo, filtros, onChange, onClear, onSobre }: Props) {
+export function TopBar({ modelo, filtros, onChange, onClear, onSobre, escuro, onTema }: Props) {
   const { D, anos } = modelo
   const ub = D.ultimo.brasil, ue = D.ultimo.estados
   const gerado = D.gerado ? D.gerado.split('-').reverse().join('/') : null
@@ -78,6 +80,11 @@ export function TopBar({ modelo, filtros, onChange, onClear, onSobre }: Props) {
           <span>IBGE · estados até {MN[ue.mes - 1]}/{ue.ano}</span>
           <span>{gerado ? `atualizado em ${gerado}` : 'atualização automática'}</span>
         </div>
+        <button type="button" className="refresh-btn tema-btn" onClick={onTema} aria-pressed={escuro} aria-label={escuro ? 'Usar tema claro' : 'Usar tema escuro'} title={escuro ? 'Tema claro' : 'Tema escuro'}>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">{escuro
+            ? <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>
+            : <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />}</svg>
+        </button>
         <button type="button" className="refresh-btn" onClick={onSobre} aria-label="Sobre os dados">
           <Icon name="info" size={14} /><span>Sobre</span>
         </button>

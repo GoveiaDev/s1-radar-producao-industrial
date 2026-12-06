@@ -52,6 +52,15 @@ export default function App() {
 function Radar({ modelo }: { modelo: Modelo }) {
   const [filtros, setFiltros] = useState<Filtros>(() => lerFiltros(modelo))
   const [desde, setDesde] = useState(2015)
+  // Tema claro (paleta do C5) ou escuro; segue o sistema e lembra a escolha do visitante.
+  const [escuro, setEscuro] = useState(() => {
+    try { const s = localStorage.getItem('s1-tema'); if (s) return s === 'escuro' } catch { /* sem armazenamento */ }
+    return window.matchMedia('(prefers-color-scheme: dark)').matches
+  })
+  useEffect(() => {
+    document.documentElement.dataset.theme = escuro ? 'dark' : 'light'
+    try { localStorage.setItem('s1-tema', escuro ? 'escuro' : 'claro') } catch { /* sem armazenamento */ }
+  }, [escuro])
   const sobre = useRef<HTMLDialogElement>(null)
   const painel = useMemo(() => modelo.painel(filtros, desde), [modelo, filtros, desde])
   const atv = modelo.atividade(filtros.atv)!
@@ -87,7 +96,7 @@ function Radar({ modelo }: { modelo: Modelo }) {
     <div className="app">
       <div className="ambient" aria-hidden="true" />
       <div className="noise" aria-hidden="true" />
-      <TopBar modelo={modelo} filtros={filtros} onChange={mudar} onClear={limpar} onSobre={() => sobre.current?.showModal()} />
+      <TopBar modelo={modelo} filtros={filtros} onChange={mudar} onClear={limpar} onSobre={() => sobre.current?.showModal()} escuro={escuro} onTema={() => setEscuro((v) => !v)} />
 
       <main className="dashboard">
         <p className="leitura" aria-live="polite"><span className="leitura-tag">LEITURA</span>{painel.leitura}</p>

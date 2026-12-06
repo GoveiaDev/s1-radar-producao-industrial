@@ -48,7 +48,7 @@ export function Donut({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="#edebe9"
+          style={{ stroke: 'var(--grid)' }}
           strokeWidth={thickness}
         />
         <g transform={`rotate(-90 ${size / 2} ${size / 2})`}>

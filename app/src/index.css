@@ -17,6 +17,10 @@
   --navy: #1b2a47;
   --navy-2: #24365a;
   --navy-text: #c9d3e6;
+  --grid: #edebe9;
+  --card: #ffffff;
+  --hover: #f3f2f1;
+  --sel: #deecf9;
   --font-ui: 'Segoe UI', 'Inter Variable', 'Inter', system-ui, sans-serif;
   --font-display: 'Segoe UI', 'Inter Variable', system-ui, sans-serif;
   --radius: 8px;
@@ -2340,3 +2344,33 @@ kbd { background: #fff; color: var(--muted); border-color: var(--line-strong); }
 
 .city-label { padding: 2px 7px 2px 6px; font-size: 11px; gap: 4px; }
 .city-label-sla { font-size: 10.5px; }
+
+/* ───────── Tema escuro: mesma paleta do Power BI sobre azul-marinho profundo ───────── */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0b1220; --bg-soft: #0f182b; --panel-top: #111b30; --panel-bottom: #111b30;
+  --line: #22304d; --line-strong: #2e4066; --text: #e6ecf7; --muted: #9aa8c2; --faint: #6b7a96;
+  --navy: #0e1830; --navy-2: #1a2a4a; --grid: #1f2c47; --card: #111b30; --hover: #17233d; --sel: rgba(17, 141, 255, .18);
+}
+[data-theme='dark'] body, [data-theme='dark'] .ambient { background: var(--bg) !important; }
+[data-theme='dark'] .topbar { border-bottom: 1px solid var(--line); }
+[data-theme='dark'] .panel, [data-theme='dark'] .kpi, [data-theme='dark'] .leitura, [data-theme='dark'] .seletor-lista,
+[data-theme='dark'] .chart-tooltip, [data-theme='dark'] .city-tooltip, [data-theme='dark'] dialog.sobre,
+[data-theme='dark'] .table-scroll thead th, [data-theme='dark'] .table-scroll thead th button, [data-theme='dark'] kbd,
+[data-theme='dark'] .icon-btn, [data-theme='dark'] .zoom-control { background: var(--card); border-color: var(--line); color: var(--text); box-shadow: 0 2px 10px rgba(0,0,0,.35); }
+[data-theme='dark'] .kpi--navy { background: #1b2a47; border-color: #2a3d63; }
+[data-theme='dark'] .chip, [data-theme='dark'] .segmented--mini, [data-theme='dark'] .kpi-icon, [data-theme='dark'] .late-track { background: #17233d; border-color: var(--line); }
+[data-theme='dark'] .seletor-op.is-foco, [data-theme='dark'] .late-row:hover, [data-theme='dark'] .late-row.is-active,
+[data-theme='dark'] .table-scroll tbody tr.is-active { background: var(--sel); }
+[data-theme='dark'] .table-scroll tbody tr:hover, [data-theme='dark'] .comp-row.is-active { background: var(--hover); }
+[data-theme='dark'] .table-scroll tbody td { border-color: var(--line); }
+[data-theme='dark'] .delta--good { color: #8cc8ff; background: rgba(17,141,255,.18); }
+[data-theme='dark'] .delta--bad { color: #ffb08a; background: rgba(230,108,55,.18); }
+[data-theme='dark'] .delta--neutral { color: var(--muted); background: #17233d; }
+[data-theme='dark'] td .pos { color: #5fb0ff; } [data-theme='dark'] td .neg { color: #ff9a6b; }
+[data-theme='dark'] .chart-end { fill: #8cc8ff; }
+[data-theme='dark'] .city-filter-chip { background: rgba(17,141,255,.18); color: #cfe3ff; border-color: #2e4066; }
+[data-theme='dark'] .page-foot-keys a, [data-theme='dark'] .comp-foot.is-good { color: #5fb0ff; }
+.tema-btn { padding: 0 10px; }
+
+[data-theme='dark'] .table-name, [data-theme='dark'] .table-scroll tbody td { color: var(--text); }

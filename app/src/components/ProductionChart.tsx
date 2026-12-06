@@ -84,7 +84,7 @@ export function ProductionChart({ serie, ref2019, janela, titulo, desde, onDesde
             const yy = y(v)
             return (
               <g key={v}>
-                <line x1={M.left} x2={W - M.right} y1={yy} y2={yy} stroke="#edebe9" />
+                <line x1={M.left} x2={W - M.right} y1={yy} y2={yy} style={{ stroke: 'var(--grid)' }} />
                 <text x={M.left - 8} y={yy + 3} textAnchor="end" className="chart-axis-label">{Math.round(v)}</text>
               </g>
             )
